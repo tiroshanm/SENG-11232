@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENG 11232 — Engineering Foundation</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --white: #ffffff;
+            --off-white: #f8f8f8;
+            --cream: #f5f5f5;
+            --light-gray: #e8e8e6;
+            --medium-gray: #999999;
+            --dark-gray: #4a4a4a;
+            --charcoal: #2a2a2a;
+            --black: #1a1a1a;
+            --accent: #8b7355;
+            --accent-light: #c4b5a0;
+            --accent-pale: #e8dfd4;
+            --font-serif: 'Cormorant Garamond', Georgia, serif;
+            --font-sans: 'Source Sans 3', -apple-system, sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--off-white);
+            color: var(--charcoal);
+            line-height: 1.7;
+            font-weight: 300;
+            overflow-x: hidden;
+        }
+
+        ::selection { background: var(--accent-light); color: var(--black); }
+        a { text-decoration: none; color: inherit; }
+        button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+        /* ── Scroll Progress ── */
+        .scroll-progress {
+            position: fixed; top: 0; left: 0;
+            height: 2px; background: var(--accent);
+            z-index: 1001; transition: width 0.1s ease;
+        }
+
+        /* ── Navigation ── */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            padding: 1.2rem 4rem;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(248, 248, 248, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid transparent;
+            transition: all 0.4s ease;
+        }
+        nav.scrolled { border-bottom: 1px solid var(--light-gray); padding: 0.8rem 4rem; }
+        .nav-left { display: flex; align-items: center; gap: 2rem; }
+        .nav-logo { font-family: var(--font-serif); font-size: 1.3rem; font-weight: 400; letter-spacing: 0.02em; color: var(--black); }
+        .nav-logo span { color: var(--accent); }
+        .nav-back { font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--medium-gray); transition: color 0.3s ease; display: flex; align-items: center; gap: 0.4rem; }
+        .nav-back:hover { color: var(--accent); }
+        .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+        .nav-links a { font-size: 0.8rem; font-weight: 400; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dark-gray); position: relative; transition: color 0.3s ease; }
+        .nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: var(--accent); transition: width 0.3s ease; }
+        .nav-links a:hover { color: var(--black); }
+        .nav-links a:hover::after { width: 100%; }
+        .nav-links a.active { color: var(--accent); }
+        .nav-links a.active::after { width: 100%; }
+        .mobile-menu-btn { display: none; padding: 0.5rem; }
+        .mobile-menu-btn span { display: block; width: 22px; height: 1.5px; background: var(--black); margin: 5px 0; transition: all 0.3s ease; }
+
+        /* ── Hero ── */
+        .hero {
+            padding: 10rem 4rem 4rem; text-align: center; position: relative;
+            background: linear-gradient(180deg, #f8f8f8 0%, #f2f2f2 100%);
+        }
+        .hero::before {
+            content: ''; position: absolute; top: 30%; left: 50%; transform: translateX(-50%);
+            width: 600px; height: 400px;
+            background: radial-gradient(circle, var(--accent-light) 0%, transparent 70%);
+            opacity: 0.12; filter: blur(80px);
+        }
+        .hero-label { font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--accent); margin-bottom: 1rem; font-weight: 500; }
+        .hero h1 { font-family: var(--font-serif); font-size: clamp(2.5rem, 5vw, 4rem); font-weight: 300; line-height: 1.15; color: var(--black); margin-bottom: 1rem; letter-spacing: -0.02em; }
+        .hero h1 em { font-style: italic; color: var(--accent); }
+        .hero-description { font-size: 1.05rem; color: var(--dark-gray); max-width: 600px; margin: 0 auto 2rem; line-height: 1.8; }
+        .hero-meta { display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem; }
+        .meta-tag { padding: 0.45rem 1rem; background: rgba(255,255,255,0.8); border: 1px solid var(--light-gray); font-size: 0.72rem; letter-spacing: 0.05em; color: var(--dark-gray); transition: all 0.3s ease; }
+        .meta-tag:hover { border-color: var(--accent); color: var(--accent); }
+
+        /* ── Progress Bar ── */
+        .progress-section { max-width: 600px; margin: 2rem auto 0; }
+        .progress-label { display: flex; justify-content: space-between; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--medium-gray); margin-bottom: 0.5rem; }
+        .progress-label-value { color: var(--accent); font-weight: 500; }
+        .progress-bar { width: 100%; height: 3px; background: var(--light-gray); overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); transition: width 0.8s ease; }
+
+        /* ── Layout ── */
+        .layout { display: grid; grid-template-columns: 240px 1fr; gap: 0; max-width: 1400px; margin: 0 auto; }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            padding: 2rem 1.5rem; border-right: 1px solid var(--light-gray);
+            position: sticky; top: 60px; height: calc(100vh - 60px);
+            overflow-y: auto; background: var(--off-white);
+        }
+        .sidebar-title { font-family: var(--font-serif); font-size: 1rem; font-weight: 400; color: var(--black); margin-bottom: 0.3rem; }
+        .sidebar-desc { font-size: 0.75rem; color: var(--medium-gray); margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--light-gray); line-height: 1.5; }
+        .sidebar-section { margin-bottom: 1.5rem; }
+        .sidebar-section-label { font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.5rem; font-weight: 500; }
+        .sidebar-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0; font-size: 0.78rem; color: var(--dark-gray); cursor: pointer; transition: color 0.2s ease; }
+        .sidebar-item:hover { color: var(--accent); }
+        .sidebar-check { font-size: 0.65rem; color: var(--accent); min-width: 14px; }
+        .sidebar-lock { font-size: 0.65rem; color: var(--light-gray); min-width: 14px; }
+        .sidebar-item.completed { color: var(--dark-gray); }
+        .sidebar-item.locked { color: var(--medium-gray); opacity: 0.5; }
+        .sidebar-nav-links { margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--light-gray); }
+        .sidebar-nav-link { display: block; padding: 0.4rem 0; font-size: 0.8rem; color: var(--dark-gray); transition: color 0.2s ease; }
+        .sidebar-nav-link:hover { color: var(--accent); }
+        .sidebar-nav-link.active { color: var(--accent); font-weight: 500; }
+
+        /* ── Main Content ── */
+        .main-content { padding: 2.5rem 3rem; min-height: 100vh; }
+
+        /* ── Section Headers ── */
+        .section-header { margin-bottom: 1.5rem; }
+        .section-label { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.3rem; font-weight: 500; }
+        .section-title { font-family: var(--font-serif); font-size: clamp(1.4rem, 2.5vw, 1.8rem); font-weight: 300; color: var(--black); letter-spacing: -0.01em; }
+
+        /* ── Overview Card ── */
+        .overview-card { background: #f2f2f2; padding: 1.5rem; margin-bottom: 2.5rem; border-left: 3px solid var(--accent); }
+        .overview-card p { font-size: 0.9rem; color: var(--dark-gray); line-height: 1.7; margin-bottom: 0.5rem; }
+        .overview-card p:last-child { margin-bottom: 0; }
+        .overview-card strong { color: var(--black); font-weight: 500; }
+
+        /* ── Part Divider ── */
+        .part-divider { display: flex; align-items: center; gap: 1rem; padding: 1rem 0; margin: 2.5rem 0 1.5rem; border-bottom: 1px solid var(--light-gray); }
+        .part-divider-num { font-family: var(--font-serif); font-size: 2rem; font-weight: 300; color: var(--accent-light); font-style: italic; line-height: 1; }
+        .part-divider-content h3 { font-family: var(--font-serif); font-size: 1.15rem; font-weight: 400; color: var(--black); }
+        .part-divider-content p { font-size: 0.72rem; color: var(--medium-gray); letter-spacing: 0.03em; }
+
+        /* ── Lectures Grid ── */
+        .lectures-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.2rem; margin-bottom: 1.5rem; }
+
+        /* ── Lecture Card ── */
+        .lecture-card { background: var(--white); border: 1px solid var(--light-gray); transition: all 0.4s ease; position: relative; overflow: hidden; }
+        .lecture-card::before { content: ''; position: absolute; top: 0; left: 0; width: 2px; height: 0; background: var(--accent); transition: height 0.4s ease; }
+        .lecture-card:hover { border-color: var(--accent-light); box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
+        .lecture-card:hover::before { height: 100%; }
+        .lecture-card.locked { opacity: 0.45; }
+        .lecture-card.locked:hover { border-color: var(--light-gray); box-shadow: none; }
+        .lecture-card.locked::before { display: none; }
+        .lecture-card-header { padding: 1.2rem 1.5rem 0.8rem; display: flex; justify-content: space-between; align-items: flex-start; }
+        .lecture-num { font-family: var(--font-serif); font-size: 2.5rem; font-weight: 300; color: var(--light-gray); line-height: 1; font-style: italic; transition: color 0.3s ease; }
+        .lecture-card:hover .lecture-num { color: var(--accent-light); }
+        .lecture-title { font-family: var(--font-serif); font-size: 1.05rem; font-weight: 400; color: var(--black); line-height: 1.35; margin-bottom: 0.2rem; }
+        .lecture-subtitle { font-size: 0.78rem; color: var(--medium-gray); }
+        .lecture-ref { font-size: 0.68rem; color: var(--accent); margin-top: 0.3rem; letter-spacing: 0.03em; }
+        .lecture-card-body { padding: 0 1.5rem 1.2rem; }
+        .topics-list { list-style: none; margin-bottom: 1rem; }
+        .topics-list li { padding: 0.3rem 0 0.3rem 1.2rem; position: relative; font-size: 0.82rem; color: var(--dark-gray); border-bottom: 1px solid #fafafa; line-height: 1.5; }
+        .topics-list li:last-child { border-bottom: none; }
+        .topics-list li::before { content: '→'; position: absolute; left: 0; color: var(--accent-light); font-size: 0.72rem; }
+        .lecture-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+
+        /* ── Buttons ── */
+        .btn { padding: 0.45rem 1rem; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 500; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 0.4rem; }
+        .btn-primary { background: var(--accent); color: var(--white); }
+        .btn-primary:hover { background: var(--charcoal); }
+        .btn-secondary { background: transparent; color: var(--dark-gray); border: 1px solid var(--light-gray); }
+        .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+        .locked-badge { font-size: 0.68rem; color: var(--medium-gray); font-style: italic; letter-spacing: 0.02em; }
+
+        /* ── Resources Section ── */
+        .resources-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+        .resource-card { padding: 1.5rem; background: #f2f2f2; text-align: center; transition: all 0.3s ease; }
+        .resource-card:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.04); }
+        .resource-icon { font-size: 1.5rem; margin-bottom: 0.6rem; }
+        .resource-card h3 { font-family: var(--font-serif); font-size: 0.95rem; font-weight: 400; color: var(--black); margin-bottom: 0.25rem; }
+        .resource-card h3 a { color: inherit; transition: color 0.3s; }
+        .resource-card h3 a:hover { color: var(--accent); }
+        .resource-card p { font-size: 0.72rem; color: var(--medium-gray); }
+
+        /* ── Learning Path ── */
+        .learning-path { margin-top: 1.5rem; }
+        .path-item { display: flex; gap: 1rem; padding: 0.8rem 0; border-bottom: 1px solid var(--light-gray); }
+        .path-item:last-child { border-bottom: none; }
+        .path-phase { font-family: var(--font-serif); font-size: 0.9rem; font-style: italic; color: var(--accent); min-width: 60px; }
+        .path-desc { font-size: 0.85rem; color: var(--dark-gray); line-height: 1.6; }
+        .path-desc strong { color: var(--black); font-weight: 500; }
+
+        /* ── Course Structure ── */
+        .course-structure { margin-top: 2rem; padding: 1.5rem; background: #f2f2f2; border-left: 3px solid var(--accent); }
+        .course-structure p { font-size: 0.85rem; color: var(--dark-gray); margin-bottom: 0.5rem; line-height: 1.7; }
+        .course-structure p:last-child { margin-bottom: 0; }
+        .course-structure strong { color: var(--black); font-weight: 500; }
+
+        /* ── Assessments ── */
+        .assessments-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.2rem; margin-top: 1.5rem; }
+        .assessment-card { background: var(--white); border: 1px solid var(--light-gray); padding: 1.5rem; transition: all 0.4s ease; position: relative; overflow: hidden; }
+        .assessment-card::before { content: ''; position: absolute; top: 0; left: 0; width: 2px; height: 0; background: var(--accent); transition: height 0.4s ease; }
+        .assessment-card:hover { border-color: var(--accent-light); box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
+        .assessment-card:hover::before { height: 100%; }
+        .assessment-type { font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 0.5rem; font-weight: 500; }
+        .assessment-title { font-family: var(--font-serif); font-size: 1.1rem; font-weight: 400; color: var(--black); margin-bottom: 0.4rem; line-height: 1.3; }
+        .assessment-meta { font-size: 0.78rem; color: var(--medium-gray); margin-bottom: 0.8rem; }
+        .assessment-desc { font-size: 0.83rem; color: var(--dark-gray); line-height: 1.65; margin-bottom: 1rem; }
+        .assessment-tasks { list-style: none; margin-bottom: 1rem; }
+        .assessment-tasks li { padding: 0.3rem 0 0.3rem 1.2rem; position: relative; font-size: 0.8rem; color: var(--dark-gray); border-bottom: 1px solid #fafafa; }
+        .assessment-tasks li:last-child { border-bottom: none; }
+        .assessment-tasks li::before { content: '→'; position: absolute; left: 0; color: var(--accent-light); font-size: 0.72rem; }
+        .assessment-weight { display: inline-block; padding: 0.3rem 0.8rem; background: var(--accent-pale); color: var(--accent); font-size: 0.7rem; letter-spacing: 0.05em; font-weight: 500; }
+
+        /* ── Footer ── */
+        footer { background: var(--black); color: var(--white); text-align: center; padding: 2.5rem 4rem; }
+        .footer-title { font-family: var(--font-serif); font-size: 1.1rem; font-weight: 400; margin-bottom: 0.3rem; }
+        .footer-sub { font-size: 0.72rem; color: var(--medium-gray); margin-bottom: 1rem; }
+        .footer-links { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; }
+        .footer-links a { font-size: 0.75rem; color: var(--medium-gray); letter-spacing: 0.04em; transition: color 0.3s ease; }
+        .footer-links a:hover { color: var(--white); }
+        .footer-copy { font-size: 0.65rem; color: var(--medium-gray); margin-top: 1.2rem; opacity: 0.6; }
+
+        /* ── Animations ── */
+        .fade-in { opacity: 0; transform: translateY(12px); transition: opacity 0.5s ease, transform 0.5s ease; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+        /* ── Responsive ── */
+        @media (max-width: 1024px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+            .main-content { padding: 2rem; }
+        }
+        @media (max-width: 768px) {
+            nav { padding: 1rem 1.5rem; }
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: block; }
+            .hero { padding: 8rem 1.5rem 3rem; }
+            .main-content { padding: 1.5rem; }
+            .lectures-grid { grid-template-columns: 1fr; }
+            .assessments-grid { grid-template-columns: 1fr; }
+            .hero-meta { flex-direction: column; align-items: center; }
+            .resources-grid { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 480px) { .resources-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <div class="scroll-progress" id="scrollProgress"></div>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+        <div class="nav-left">
+            <div class="nav-logo">SENG <span>11232</span></div>
+            <a href="https://tiroshanm.github.io/" class="nav-back">← Portfolio</a>
+        </div>
+        <ul class="nav-links">
+            <li><a href="#lectures" class="active">Lectures</a></li>
+            <li><a href="#assessments">Assessments</a></li>
+            <li><a href="#resources">Resources</a></li>
+            <li><a href="#about">About</a></li>
+        </ul>
+        <button class="mobile-menu-btn" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-label">University of Kelaniya · Software Engineering Teaching Unit</div>
+        <h1>Engineering <em>Foundation</em></h1>
+        <p class="hero-description">
+            The bedrock of professional software engineering — from computational thinking and digital systems
+            to design principles, networking, and engineering ethics.
+        </p>
+        <div class="hero-meta">
+            <span class="meta-tag">Eng. Dr. Tiroshan Madushanka</span>
+            <span class="meta-tag">12 Week Course</span>
+            <span class="meta-tag">2 Assignments</span>
+            <span class="meta-tag">1st Year SE</span>
+        </div>
+        <div class="progress-section">
+            <div class="progress-label">
+                <span>Course Progress</span>
+                <span class="progress-label-value">0 / 12 Lectures</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Layout -->
+    <div class="layout">
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-title">SENG 11232</div>
+            <div class="sidebar-desc">Engineering Foundation · 1st Year BSc Software Engineering</div>
+
+            <div class="sidebar-nav-links">
+                <a href="#lectures" class="sidebar-nav-link active">Lectures</a>
+                <a href="#assessments" class="sidebar-nav-link">Assessments</a>
+                <a href="#resources" class="sidebar-nav-link">Resources</a>
+                <a href="#about" class="sidebar-nav-link">About</a>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-label">Module 1 — Thinking</div>
+                <div class="sidebar-item">
+                    <span class="sidebar-lock">○</span>
+                    L01 · Engineering Discipline & SE Role
+                </div>
+                <div class="sidebar-item">
+                    <span class="sidebar-lock">○</span>
+                    L02 · Computational Thinking
+                </div>
+                <div class="sidebar-item">
+                    <span class="sidebar-lock">○</span>
+                    L03 · Mathematical Foundations
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-label">Module 2 — Digital</div>
+                <div class="sidebar-item">
+                    <span class="sidebar-lock">○</span>
+                    L04 · Number Systems & Data
+                </div>
+                <div class="sidebar-item">
+                    <span class="sidebar-lock">○</span>
+                    L05 · Digital Logic & Boolean Algebra
+                </div>
+                <div class="sidebar-item">
+                    <span class="sidebar-lock">○</span>
+                    L06 · Computer Architecture
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-label">Module 3 — Process</div>
+                <div class="sidebar-item">
+                    <span class="sidebar-lock">○</span>
+                    L07 · Systems & Requirements
+                </div>
+                <div class="sidebar-item">
+                    <span class="sidebar-lock">○</span>
+                    L08 · Design Principles
+                </div>
+                <div class="sidebar-item">
+                    <span class="sidebar-lock">○</span>
+                    L09 · Metrics & Quality
+                </div>
+            </div>
+
+            <div class="sidebar-section">
+                <div class="sidebar-section-label">Module 4 — Practice</div>
+                <div class="sidebar-item">
+                    <span class="sidebar-lock">○</span>
+                    L10 · Networking Fundamentals
+                </div>
+                <div class="sidebar-item">
+                    <span class="sidebar-lock">○</span>
+                    L11 · Safety, Security & Ethics
+                </div>
+                <div class="sidebar-item">
+                    <span class="sidebar-lock">○</span>
+                    L12 · Project Engineering & SDLC
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Overview -->
+            <section id="about">
+                <div class="section-header fade-in">
+                    <div class="section-label">Course Overview</div>
+                    <h2 class="section-title">What you will learn</h2>
+                </div>
+                <div class="overview-card fade-in">
+                    <p>
+                        <strong>SENG 11232 Engineering Foundation</strong> is the gateway course for all 1st year Software Engineering students.
+                        It establishes the intellectual and technical bedrock upon which every subsequent course in the programme builds.
+                        Unlike a generic introduction-to-programming module, this course treats software engineering as a discipline —
+                        with the same professional rigour, ethical standards, and systematic thinking expected of any branch of engineering.
+                    </p>
+                    <p>
+                        You will develop four interlocking capabilities: <strong>thinking like an engineer</strong> (decomposition, logic, proof);
+                        <strong>understanding digital systems</strong> from bits to architecture; <strong>applying engineering process</strong>
+                        to design, requirements, and quality; and practising <strong>professional responsibility</strong>
+                        in networking, security, safety, and project management.
+                    </p>
+                    <p>
+                        This is not a programming course — but it will make you a far better programmer. Every concept taught here recurs
+                        throughout your degree and your career.
+                    </p>
+                </div>
+
+                <div class="course-structure fade-in">
+                    <p><strong>4 Modules · 12 Lectures · 2 Hours per Lecture</strong></p>
+                    <p>
+                        <strong>Module 1</strong> — Thinking Like an Engineer (L1–L3): Engineering discipline, computational thinking, discrete mathematics.<br>
+                        <strong>Module 2</strong> — Systems &amp; Digital Foundations (L4–L6): Binary arithmetic, Boolean logic, computer architecture.<br>
+                        <strong>Module 3</strong> — Engineering Process &amp; Design (L7–L9): Requirements, SOLID design, metrics, testing, quality.<br>
+                        <strong>Module 4</strong> — Networks, Security &amp; Professional Practice (L10–L12): Networking, safety &amp; security, SDLC.
+                    </p>
+                    <p>
+                        <strong>Assessment:</strong> Assignment 01 (10%) — Individual, due Week 7. Assignment 02 (10%) — Group, due Week 12.
+                        Final Examination (75%) — covers all four modules. Attendance - (5%) .
+                    </p>
+                </div>
+            </section>
+
+            <!-- Lectures -->
+            <section id="lectures" style="margin-top: 3rem;">
+
+                <!-- Module 1 -->
+                <div class="part-divider fade-in">
+                    <div class="part-divider-num">I</div>
+                    <div class="part-divider-content">
+                        <h3>Thinking Like an Engineer</h3>
+                        <p>Lectures 01 – 03 · The intellectual foundation of the software engineering discipline</p>
+                    </div>
+                </div>
+
+                <div class="lectures-grid">
+
+                    <div class="lecture-card fade-in">
+                        <div class="lecture-card-header">
+                            <div>
+                                <div class="lecture-title">The Engineering Discipline &amp; the Software Engineer's Role</div>
+                                <div class="lecture-subtitle">What SE is, why it matters, and what you are joining</div>
+                                <div class="lecture-ref">L01 · Module 1 · 2 Hours</div>
+                            </div>
+                            <div class="lecture-num">01</div>
+                        </div>
+                        <div class="lecture-card-body">
+                            <ul class="topics-list">
+                                <li>Engineering as a discipline: science vs. engineering</li>
+                                <li>SE vs Computer Science vs Information Technology</li>
+                                <li>ACM/IEEE Software Engineering Code of Ethics (8 principles)</li>
+                                <li>Real-world failures: Therac-25, Boeing 737 MAX, Post Office Horizon</li>
+                                <li>Professional responsibility, legal exposure, career pathways</li>
+                            </ul>
+                            <div class="lecture-actions">
+                                <a href="slides/SE_L01_Engineering_SE_Role.pptx" class="btn btn-primary">↓ Slides</a>
+                                <a href="notes/StudentNotes_L01.pdf" class="btn btn-secondary">Notes</a>
+                                <!-- <a href="guides/LecturerGuide_L01.docx" class="btn btn-secondary">Guide</a> -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lecture-card fade-in">
+                        <div class="lecture-card-header">
+                            <div>
+                                <div class="lecture-title">Computational Thinking &amp; Problem Decomposition</div>
+                                <div class="lecture-subtitle">The mental model that separates good engineers from great ones</div>
+                                <div class="lecture-ref">L02 · Module 1 · 2 Hours</div>
+                            </div>
+                            <div class="lecture-num">02</div>
+                        </div>
+                        <div class="lecture-card-body">
+                            <ul class="topics-list">
+                                <li>Four pillars: decomposition, abstraction, pattern recognition, algorithmic thinking</li>
+                                <li>Top-down and bottom-up decomposition strategies</li>
+                                <li>Levels of abstraction in computing systems</li>
+                                <li>Algorithm properties: finiteness, definiteness, effectiveness</li>
+                                <li>Six-step problem-solving framework for engineers</li>
+                            </ul>
+                            <div class="lecture-actions">
+                                <a href="slides/SE_L02_Computational_Thinking.pptx" class="btn btn-primary">↓ Slides</a>
+                                <a href="notes/StudentNotes_L02.pdf" class="btn btn-secondary">Notes</a>
+                                <!-- <a href="guides/LecturerGuide_L02.docx" class="btn btn-secondary">Guide</a> -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lecture-card fade-in">
+                        <div class="lecture-card-header">
+                            <div>
+                                <div class="lecture-title">Mathematical Foundations for Software Engineering</div>
+                                <div class="lecture-subtitle">The discrete mathematics that underpins algorithms, databases and formal verification</div>
+                                <div class="lecture-ref">L03 · Module 1 · 2 Hours</div>
+                            </div>
+                            <div class="lecture-num">03</div>
+                        </div>
+                        <div class="lecture-card-body">
+                            <ul class="topics-list">
+                                <li>Set theory: notation, union, intersection, complement, power sets</li>
+                                <li>Propositional logic: connectives, truth tables, De Morgan's theorems</li>
+                                <li>Predicate logic: ∀ and ∃ quantifiers, negation rules</li>
+                                <li>Proof techniques: direct proof, proof by contradiction</li>
+                                <li>Mathematical induction and loop invariants</li>
+                            </ul>
+                            <div class="lecture-actions">
+                                <a href="slides/SE_L03_Mathematical_Foundations.pptx" class="btn btn-primary">↓ Slides</a>
+                                <a href="notes/StudentNotes_L03.pdf" class="btn btn-secondary">Notes</a>
+                                <!-- <a href="guides/LecturerGuide_L03.docx" class="btn btn-secondary">Guide</a> -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Module 2 -->
+                <div class="part-divider fade-in">
+                    <div class="part-divider-num">II</div>
+                    <div class="part-divider-content">
+                        <h3>Systems &amp; Digital Foundations</h3>
+                        <p>Lectures 04 – 06 · From transistors to execution: the machine that runs your code</p>
+                    </div>
+                </div>
+
+                <div class="lectures-grid">
+
+                    <div class="lecture-card fade-in">
+                        <div class="lecture-card-header">
+                            <div>
+                                <div class="lecture-title">Number Systems, Data Representation &amp; Binary Arithmetic</div>
+                                <div class="lecture-subtitle">How computers store every piece of data that ever exists</div>
+                                <div class="lecture-ref">L04 · Module 2 · 2 Hours</div>
+                            </div>
+                            <div class="lecture-num">04</div>
+                        </div>
+                        <div class="lecture-card-body">
+                            <ul class="topics-list">
+                                <li>Binary, octal, hexadecimal: conversion methods and applications</li>
+                                <li>Two's complement: signed integer representation and overflow</li>
+                                <li>IEEE 754 floating-point: structure, special values, software pitfalls</li>
+                                <li>Character encoding: ASCII, Unicode code points, UTF-8</li>
+                                <li>Why 0.1 + 0.2 ≠ 0.3 and how to handle money correctly</li>
+                            </ul>
+                            <div class="lecture-actions">
+                                <a href="slides/SE_L04_Number_Systems_Data.pptx" class="btn btn-primary">↓ Slides</a>
+                                <a href="notes/StudentNotes_L04.pdf" class="btn btn-secondary">Notes</a>
+                                <!-- <a href="guides/LecturerGuide_L04.docx" class="btn btn-secondary">Guide</a> -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lecture-card fade-in">
+                        <div class="lecture-card-header">
+                            <div>
+                                <div class="lecture-title">Digital Logic &amp; Boolean Algebra</div>
+                                <div class="lecture-subtitle">The bridge between mathematics and physical computing hardware</div>
+                                <div class="lecture-ref">L05 · Module 2 · 2 Hours</div>
+                            </div>
+                            <div class="lecture-num">05</div>
+                        </div>
+                        <div class="lecture-card-body">
+                            <ul class="topics-list">
+                                <li>Boolean algebra laws, De Morgan's theorems, universal gates</li>
+                                <li>Seven logic gates: AND, OR, NOT, NAND, NOR, XOR, XNOR</li>
+                                <li>Truth tables and Karnaugh map minimisation</li>
+                                <li>Flip-flops: SR, D, JK, T — sequential logic and memory</li>
+                                <li>ADC resolution and the Nyquist-Shannon sampling theorem</li>
+                            </ul>
+                            <div class="lecture-actions">
+                                <a href="slides/SE_L05_Digital_Logic.pptx" class="btn btn-primary">↓ Slides</a>
+                                <a href="notes/StudentNotes_L05.pdf" class="btn btn-secondary">Notes</a>
+                                <!-- <a href="guides/LecturerGuide_L05.docx" class="btn btn-secondary">Guide</a> -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lecture-card fade-in">
+                        <div class="lecture-card-header">
+                            <div>
+                                <div class="lecture-title">Computer Architecture &amp; the Execution Model</div>
+                                <div class="lecture-subtitle">The machine beneath your code — what actually happens when you run a program</div>
+                                <div class="lecture-ref">L06 · Module 2 · 2 Hours</div>
+                            </div>
+                            <div class="lecture-num">06</div>
+                        </div>
+                        <div class="lecture-card-body">
+                            <ul class="topics-list">
+                                <li>Von Neumann architecture: CPU, memory, I/O, buses</li>
+                                <li>ALU, Control Unit, registers, Program Counter</li>
+                                <li>Fetch-decode-execute cycle traced step by step</li>
+                                <li>Memory hierarchy: registers → L1/L2/L3 → RAM → SSD</li>
+                                <li>Compiled, interpreted and JIT-compiled languages; OS system calls</li>
+                            </ul>
+                            <div class="lecture-actions">
+                                <a href="slides/SE_L06_Computer_Architecture.pptx" class="btn btn-primary">↓ Slides</a>
+                                <a href="notes/StudentNotes_L06.pdf" class="btn btn-secondary">Notes</a>
+                                <!-- <a href="guides/LecturerGuide_L06.docx" class="btn btn-secondary">Guide</a> -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Module 3 -->
+                <div class="part-divider fade-in">
+                    <div class="part-divider-num">III</div>
+                    <div class="part-divider-content">
+                        <h3>Engineering Process &amp; Design</h3>
+                        <p>Lectures 07 – 09 · How professional engineers plan, design and measure their work</p>
+                    </div>
+                </div>
+
+                <div class="lectures-grid">
+
+                    <div class="lecture-card fade-in">
+                        <div class="lecture-card-header">
+                            <div>
+                                <div class="lecture-title">Systems Thinking &amp; Requirements Engineering</div>
+                                <div class="lecture-subtitle">Seeing the whole system before designing any part of it</div>
+                                <div class="lecture-ref">L07 · Module 3 · 2 Hours</div>
+                            </div>
+                            <div class="lecture-num">07</div>
+                        </div>
+                        <div class="lecture-card-body">
+                            <ul class="topics-list">
+                                <li>Systems thinking: boundaries, interfaces, emergent behaviour, feedback loops</li>
+                                <li>Stakeholder analysis: primary, indirect, regulatory, sponsor roles</li>
+                                <li>Functional vs non-functional requirements (quality attributes)</li>
+                                <li>SMART requirements — writing testable, measurable specifications</li>
+                                <li>Use cases, user stories, acceptance criteria; ISO 25010 quality model</li>
+                            </ul>
+                            <div class="lecture-actions">
+                                <a href="slides/SE_L07_Systems_Requirements.pptx" class="btn btn-primary">↓ Slides</a>
+                                <a href="notes/StudentNotes_L07.pdf" class="btn btn-secondary">Notes</a>
+                                <!-- <a href="guides/LecturerGuide_L07.docx" class="btn btn-secondary">Guide</a> -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lecture-card fade-in">
+                        <div class="lecture-card-header">
+                            <div>
+                                <div class="lecture-title">Software Design Principles &amp; Engineering Trade-offs</div>
+                                <div class="lecture-subtitle">Timeless principles for building software that survives contact with the real world</div>
+                                <div class="lecture-ref">L08 · Module 3 · 2 Hours</div>
+                            </div>
+                            <div class="lecture-num">08</div>
+                        </div>
+                        <div class="lecture-card-body">
+                            <ul class="topics-list">
+                                <li>Abstraction, modularity, separation of concerns, coupling and cohesion</li>
+                                <li>DRY, KISS, YAGNI — simplicity as an engineering virtue</li>
+                                <li>SOLID principles with code examples and common violations</li>
+                                <li>Design patterns: Singleton, Observer, Factory, Strategy</li>
+                                <li>Technical debt, engineering trade-offs, Architecture Decision Records</li>
+                            </ul>
+                            <div class="lecture-actions">
+                                <a href="slides/SE_L08_Design_Principles.pptx" class="btn btn-primary">↓ Slides</a>
+                                <a href="notes/StudentNotes_L08.pdf" class="btn btn-secondary">Notes</a>
+                                <!-- <a href="guides/LecturerGuide_L08.docx" class="btn btn-secondary">Guide</a> -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lecture-card fade-in">
+                        <div class="lecture-card-header">
+                            <div>
+                                <div class="lecture-title">Measurement, Metrics &amp; Quality Engineering</div>
+                                <div class="lecture-subtitle">You cannot improve what you cannot measure</div>
+                                <div class="lecture-ref">L09 · Module 3 · 2 Hours</div>
+                            </div>
+                            <div class="lecture-num">09</div>
+                        </div>
+                        <div class="lecture-card-body">
+                            <ul class="topics-list">
+                                <li>Software metrics: cyclomatic complexity, defect density, code coverage</li>
+                                <li>Testing pyramid: unit → integration → E2E — proportion and rationale</li>
+                                <li>Test-Driven Development (TDD): Red → Green → Refactor</li>
+                                <li>Service Level Agreements, SLOs, and error budgets</li>
+                                <li>Goodhart's Law and the dangers of metric abuse</li>
+                            </ul>
+                            <div class="lecture-actions">
+                                <a href="slides/SE_L09_Metrics_Quality.pptx" class="btn btn-primary">↓ Slides</a>
+                                <a href="notes/StudentNotes_L09.pdf" class="btn btn-secondary">Notes</a>
+                                <!-- <a href="guides/LecturerGuide_L09.docx" class="btn btn-secondary">Guide</a> -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Module 4 -->
+                <div class="part-divider fade-in">
+                    <div class="part-divider-num">IV</div>
+                    <div class="part-divider-content">
+                        <h3>Networks, Security &amp; Professional Practice</h3>
+                        <p>Lectures 10 – 12 · The engineering environment: networks, safety, ethics, and project management</p>
+                    </div>
+                </div>
+
+                <div class="lectures-grid">
+
+                    <div class="lecture-card fade-in">
+                        <div class="lecture-card-header">
+                            <div>
+                                <div class="lecture-title">Data Communications &amp; Networking Fundamentals</div>
+                                <div class="lecture-subtitle">Every application you build depends on the network stack</div>
+                                <div class="lecture-ref">L10 · Module 4 · 2 Hours</div>
+                            </div>
+                            <div class="lecture-num">10</div>
+                        </div>
+                        <div class="lecture-card-body">
+                            <ul class="topics-list">
+                                <li>Signals, bandwidth, latency, throughput — physical transmission</li>
+                                <li>OSI 7-layer model: which protocols live where</li>
+                                <li>TCP vs UDP: three-way handshake, reliability, use cases</li>
+                                <li>IP addressing (IPv4/IPv6), ports, DNS resolution chain</li>
+                                <li>HTTP methods, status codes, REST API design principles</li>
+                            </ul>
+                            <div class="lecture-actions">
+                                <a href="slides/SE_L10_Networking.pptx" class="btn btn-primary">↓ Slides</a>
+                                <a href="notes/StudentNotes_L10.pdf" class="btn btn-secondary">Notes</a>
+                                <!-- <a href="guides/LecturerGuide_L10.docx" class="btn btn-secondary">Guide</a> -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lecture-card fade-in">
+                        <div class="lecture-card-header">
+                            <div>
+                                <div class="lecture-title">Engineering Safety, Security &amp; Ethics</div>
+                                <div class="lecture-subtitle">When software fails, people can die — and engineers are responsible</div>
+                                <div class="lecture-ref">L11 · Module 4 · 2 Hours</div>
+                            </div>
+                            <div class="lecture-num">11</div>
+                        </div>
+                        <div class="lecture-card-body">
+                            <ul class="topics-list">
+                                <li>Safety-critical systems: fail-safe, fault tolerance, defence in depth</li>
+                                <li>Case studies: Therac-25, Ariane 5, Boeing 737 MAX, Post Office Horizon</li>
+                                <li>CIA triad: Confidentiality, Integrity, Availability with real threats</li>
+                                <li>OWASP Top 10 — broken access control, injection, insecure design</li>
+                                <li>GDPR, privacy by design, software liability, open source licensing</li>
+                            </ul>
+                            <div class="lecture-actions">
+                                <a href="slides/SE_L11_Safety_Security_Ethics.pptx" class="btn btn-primary">↓ Slides</a>
+                                <a href="notes/StudentNotes_L11.pdf" class="btn btn-secondary">Notes</a>
+                                <!-- <a href="guides/LecturerGuide_L11.docx" class="btn btn-secondary">Guide</a> -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="lecture-card fade-in">
+                        <div class="lecture-card-header">
+                            <div>
+                                <div class="lecture-title">Project Engineering &amp; the Software Development Lifecycle</div>
+                                <div class="lecture-subtitle">Delivering software on time, on budget, and at the right quality</div>
+                                <div class="lecture-ref">L12 · Module 4 · 2 Hours</div>
+                            </div>
+                            <div class="lecture-num">12</div>
+                        </div>
+                        <div class="lecture-card-body">
+                            <ul class="topics-list">
+                                <li>SDLC models: waterfall, iterative, agile — when to use each</li>
+                                <li>Triple constraint (scope, time, cost) and Agile's reformulation</li>
+                                <li>Estimation: story points, planning poker, COCOMO, cone of uncertainty</li>
+                                <li>Risk management: identify → assess → respond (ATAM) → monitor</li>
+                                <li>Agile/Scrum ceremonies, Git branching strategy, CI/CD, course review</li>
+                            </ul>
+                            <div class="lecture-actions">
+                                <a href="slides/SE_L12_Project_Engineering_SDLC.pptx" class="btn btn-primary">↓ Slides</a>
+                                <a href="notes/StudentNotes_L12.pdf" class="btn btn-secondary">Notes</a>
+                                <!-- <a href="guides/LecturerGuide_L12.docx" class="btn btn-secondary">Guide</a> -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Assessments -->
+            <section id="assessments" style="margin-top: 3rem;">
+                <div class="section-header fade-in">
+                    <div class="section-label">Assessments</div>
+                    <h2 class="section-title">Assignments &amp; Examinations</h2>
+                </div>
+
+                <div class="assessments-grid">
+
+                    <div class="assessment-card fade-in">
+                        <div class="assessment-type">Assignment 01 · Individual</div>
+                        <div class="assessment-title">Foundations of Computing &amp; Professional Practice</div>
+                        <div class="assessment-meta">Due: Week 7  ·  Submission via LMS  ·  3000 words max</div>
+                        <div class="assessment-desc">
+                            Covers Modules 1 &amp; 2. Demonstrates understanding of engineering ethics, computational thinking,
+                            mathematical foundations, data representation, digital logic and computer architecture through
+                            four interconnected tasks.
+                        </div>
+                        <ul class="assessment-tasks">
+                            <li>Task 1 — Engineering Ethics Case Analysis (25 marks)</li>
+                            <li>Task 2 — Computational Thinking &amp; Algorithm Design (30 marks)</li>
+                            <li>Task 3 — Data Representation &amp; Digital Logic (25 marks)</li>
+                            <li>Task 4 — Computer Architecture Short Questions (20 marks)</li>
+                        </ul>
+                        <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+                            <span class="assessment-weight">10% of Final Grade</span>
+                            <a href="assignments/SENG11232_Assignment01.pdf" class="btn btn-primary">↓ Brief</a>
+                        </div>
+                    </div>
+
+                    <div class="assessment-card fade-in">
+                        <div class="assessment-type">Assignment 02 · Group (2–3 Students)</div>
+                        <div class="assessment-title">Systems Design, Quality Engineering &amp; Professional Practice</div>
+                        <div class="assessment-meta">Due: Week 12  ·  Submission via LMS  ·  5000 words max</div>
+                        <div class="assessment-desc">
+                            Covers Modules 3 &amp; 4. Groups apply all engineering knowledge to design a full solution for the
+                            SmartCampus Student Services Platform — a realistic scenario serving 15,000 students and 1,000 staff.
+                        </div>
+                        <ul class="assessment-tasks">
+                            <li>Task 1 — Requirements Engineering (25 marks)</li>
+                            <li>Task 2 — Systems Architecture &amp; Design (30 marks)</li>
+                            <li>Task 3 — Security &amp; Networking Analysis (20 marks)</li>
+                            <li>Task 4 — Quality Engineering &amp; Project Plan (20 marks)</li>
+                            <li>Task 5 — Individual Contribution Statement (5 marks)</li>
+                        </ul>
+                        <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+                            <span class="assessment-weight">10% of Final Grade</span>
+                            <a href="assignments/SENG11232_Assignment02.pdf" class="btn btn-primary">↓ Brief</a>
+                        </div>
+                    </div>
+
+                    <div class="assessment-card fade-in">
+                        <div class="assessment-type">Final Examination</div>
+                        <div class="assessment-title">Comprehensive End-of-Semester Examination</div>
+                        <div class="assessment-meta">Examination Period  ·  3 Hours  ·  Open Book: Student Notes Only</div>
+                        <div class="assessment-desc">
+                            Covers all four modules. Tests application of concepts taught in lectures and developed
+                            through assignments. Emphasis on reasoning, analysis, and engineering judgement rather than rote recall.
+                        </div>
+                        <ul class="assessment-tasks">
+                            <li>Section A — Module 1 &amp; 2 Core Concepts (40 marks)</li>
+                            <li>Section B — Module 3 Design &amp; Process Application (30 marks)</li>
+                            <li>Section C — Module 4 Case Analysis &amp; Professional Practice (30 marks)</li>
+                        </ul>
+                        <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+                            <span class="assessment-weight">70% of Final Grade</span>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Learning Path -->
+            <section style="margin-top: 3rem;">
+                <div class="section-header fade-in">
+                    <div class="section-label">Your Journey</div>
+                    <h2 class="section-title">Learning path through this course</h2>
+                </div>
+                <div class="learning-path fade-in">
+                    <div class="path-item">
+                        <div class="path-phase">Weeks 1–3</div>
+                        <div class="path-desc"><strong>Thinking Like an Engineer.</strong> Build the cognitive tools: engineering ethics and responsibility, computational thinking with decomposition and algorithms, discrete mathematics as the language of precise reasoning.</div>
+                    </div>
+                    <div class="path-item">
+                        <div class="path-phase">Weeks 4–6</div>
+                        <div class="path-desc"><strong>Digital Foundations.</strong> Understand the machine: binary, two's complement, IEEE 754, Boolean algebra, digital logic from gates to flip-flops, computer architecture from transistors to operating systems.</div>
+                    </div>
+                    <div class="path-item">
+                        <div class="path-phase">Week 7</div>
+                        <div class="path-desc"><strong>Assignment 01 Due.</strong> Individual submission demonstrating Modules 1 &amp; 2 competencies. Ethics case analysis, algorithm design, number systems and digital logic, architecture questions.</div>
+                    </div>
+                    <div class="path-item">
+                        <div class="path-phase">Weeks 7–9</div>
+                        <div class="path-desc"><strong>Engineering Process &amp; Design.</strong> Apply engineering methodology: systems thinking and requirements engineering, SOLID design principles and trade-off analysis, software metrics and the testing pyramid.</div>
+                    </div>
+                    <div class="path-item">
+                        <div class="path-phase">Weeks 10–12</div>
+                        <div class="path-desc"><strong>Professional Practice.</strong> Operate as a professional: networking fundamentals from signals to REST APIs, engineering safety and the OWASP security model, project management and the SDLC.</div>
+                    </div>
+                    <div class="path-item">
+                        <div class="path-phase">Week 12</div>
+                        <div class="path-desc"><strong>Assignment 02 Due.</strong> Group submission demonstrating Modules 3 &amp; 4. SmartCampus platform design: requirements, architecture, security analysis, quality strategy, and project plan.</div>
+                    </div>
+                    <div class="path-item">
+                        <div class="path-phase">Exam Period</div>
+                        <div class="path-desc"><strong>Final Examination.</strong> Three-hour comprehensive examination across all four modules. Open book (student notes only). Emphasis on engineering judgement and application of principles.</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Resources -->
+            <section id="resources" style="margin-top: 3rem;">
+                <div class="section-header fade-in">
+                    <div class="section-label">Course Resources</div>
+                    <h2 class="section-title">Materials &amp; references</h2>
+                </div>
+                <div class="resources-grid fade-in">
+                    <!-- <div class="resource-card">
+                        <div class="resource-icon">📐</div>
+                        <h3>All Lecture Slides</h3>
+                        <p>12 × PowerPoint decks for all lectures</p>
+                    </div>
+                    <div class="resource-card">
+                        <div class="resource-icon">📋</div>
+                        <h3>Student Notes</h3>
+                        <p>12 × Pre-lecture PDF notes with self-check questions</p>
+                    </div>
+                    <div class="resource-card">
+                        <div class="resource-icon">📓</div>
+                        <h3>Lecturer Guides</h3>
+                        <p>12 × Detailed teaching guides with activities and timing</p>
+                    </div>
+                    <div class="resource-card">
+                        <div class="resource-icon">📝</div>
+                        <h3>Assignment Briefs</h3>
+                        <p>Assignment 01 and 02 with full marking schemes</p>
+                    </div> -->
+                    <div class="resource-card">
+                        <div class="resource-icon">📖</div>
+                        <h3><a href="https://www.acm.org/code-of-ethics" target="_blank">ACM Code of Ethics</a></h3>
+                        <p>ACM/IEEE Software Engineering Code of Ethics (full text)</p>
+                    </div>
+                    <div class="resource-card">
+                        <div class="resource-icon">🛡</div>
+                        <h3><a href="https://owasp.org/Top10/" target="_blank">OWASP Top 10</a></h3>
+                        <p>Current OWASP Top 10 web application security risks</p>
+                    </div>
+                    <div class="resource-card">
+                        <div class="resource-icon">🔢</div>
+                        <h3><a href="https://www.iso.org/standard/35733.html" target="_blank">ISO/IEC 25010</a></h3>
+                        <p>Software product quality model and characteristics</p>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-title">SENG 11232 — Engineering Foundation</div>
+        <div class="footer-sub">BSc (Hons) Software Engineering · 1st Year · Semester 01</div>
+        <div class="footer-links">
+            <a href="#lectures">Lectures</a>
+            <a href="#assessments">Assessments</a>
+            <a href="#resources">Resources</a>
+            <a href="#about">About</a>
+        </div>
+        <div class="footer-copy">© SENG 11232 · Department of Software Engineering · All rights reserved</div>
+    </footer>
+
+    <script>
+        // ── Scroll Progress ──────────────────────────────
+        const progressBar = document.getElementById('scrollProgress');
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const scrollPercent = (scrollTop / docHeight) * 100;
+            progressBar.style.width = scrollPercent + '%';
+        });
+
+        // ── Navbar ───────────────────────────────────────
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 60);
+        });
+
+        // ── Active Nav Link ──────────────────────────────
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-links a, .sidebar-nav-link');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    navLinks.forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href') === '#' + entry.target.id) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        }, { rootMargin: '-30% 0px -60% 0px' });
+        sections.forEach(s => observer.observe(s));
+
+        // ── Fade-in on Scroll ────────────────────────────
+        const fadeEls = document.querySelectorAll('.fade-in');
+        const fadeObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry, i) => {
+                if (entry.isIntersecting) {
+                    setTimeout(() => entry.target.classList.add('visible'), i * 60);
+                    fadeObserver.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.08 });
+        fadeEls.forEach(el => fadeObserver.observe(el));
+
+        // ── Progress Tracking (localStorage) ────────────
+        const STORAGE_KEY = 'seng11232_progress';
+        let completed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+        function updateProgress() {
+            const count = completed.length;
+            const total = 12;
+            const pct = (count / total) * 100;
+            document.getElementById('progressFill').style.width = pct + '%';
+            document.querySelector('.progress-label-value').textContent = `${count} / ${total} Lectures`;
+
+            // Update sidebar checks
+            document.querySelectorAll('.sidebar-item').forEach((item, i) => {
+                const lNum = i + 1;
+                const checkEl = item.querySelector('.sidebar-lock');
+                if (completed.includes(lNum)) {
+                    if (checkEl) checkEl.textContent = '✓';
+                    item.classList.add('completed');
+                }
+            });
+        }
+
+        // Mark lecture as viewed when slides button clicked
+        document.querySelectorAll('.btn-primary').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const card = btn.closest('.lecture-card');
+                if (!card) return;
+                const numEl = card.querySelector('.lecture-num');
+                if (!numEl) return;
+                const num = parseInt(numEl.textContent.trim());
+                if (!completed.includes(num)) {
+                    completed.push(num);
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(completed));
+                    updateProgress();
+                }
+            });
+        });
+
+        updateProgress();
+
+        // ── Smooth scroll for sidebar items ─────────────
+        document.querySelectorAll('.sidebar-item').forEach((item, i) => {
+            item.addEventListener('click', () => {
+                const lNum = i + 1;
+                const moduleIdx = Math.floor(i / 3);
+                const moduleSections = document.querySelectorAll('.part-divider');
+                if (moduleSections[moduleIdx]) {
+                    moduleSections[moduleIdx].scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // ── Mobile menu toggle ───────────────────────────
+        const mobileBtn = document.querySelector('.mobile-menu-btn');
+        const navLinksList = document.querySelector('.nav-links');
+        mobileBtn.addEventListener('click', () => {
+            navLinksList.style.display = navLinksList.style.display === 'flex' ? 'none' : 'flex';
+            navLinksList.style.flexDirection = 'column';
+            navLinksList.style.position = 'absolute';
+            navLinksList.style.top = '100%';
+            navLinksList.style.left = '0';
+            navLinksList.style.right = '0';
+            navLinksList.style.background = 'rgba(248,248,248,0.98)';
+            navLinksList.style.padding = '1rem 1.5rem';
+            navLinksList.style.borderBottom = '1px solid var(--light-gray)';
+        });
+    </script>
+</body>
+</html>
